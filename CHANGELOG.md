@@ -2,6 +2,17 @@
 
 All notable changes to Fotowache. Versions follow [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Fixes
+- **Top toolbar at the smallest window size:** at the minimum window width
+  the toolbar was wider than the window, so "Batch develop…" was cut off and
+  "Panorama…" could not be reached. The toolbar now wraps onto a second row.
+- **Filmstrip:** the file names below the thumbnails were half hidden by the
+  status bar; the strip is now tall enough to show them.
+- **Panorama window:** the star rating bar floated over the first line of the
+  window; the window now sits above the floating bars (same for the AI log).
+
 ## [2.2.2] - 2026-11-11
 
 ### Fixes

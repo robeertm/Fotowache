@@ -2038,6 +2038,10 @@ impl App {
             .open(&mut offen)
             .default_width(460.0)
             .resizable(false)
+            // Eine Ebene höher als die schwebenden Leisten am Bild: sonst lag die
+            // Sterne-Leiste oben links über der ersten Textzeile des Fensters
+            // („N markierte Fotos …") — wie beim Stapel-Fenster.
+            .order(egui::Order::Foreground)
             .show(ctx, |ui| {
                 ui.label(tf("{} markierte Fotos, Reihenfolge egal.", &[&dateien.len()]));
                 use pipeline::panorama::Projektion as P;
@@ -3417,7 +3421,10 @@ impl App {
     fn top_bar(&mut self, ctx: &egui::Context) {
         egui::TopBottomPanel::top("oben").show(ctx, |ui| {
             ui.add_space(4.0);
-            ui.horizontal(|ui| {
+            // Umbrechen statt abschneiden: bei der kleinsten erlaubten Fensterbreite
+            // (1100 px) ist die Leiste breiter als das Fenster — ohne Umbruch
+            // verschwanden „Stapel entwickeln…" und „Panorama…" am rechten Rand.
+            ui.horizontal_wrapped(|ui| {
                 if ui.button(t("Ordner öffnen")).clicked() {
                     if let Some(dir) = rfd::FileDialog::new().pick_folder() {
                         self.open_paths(vec![dir]);
@@ -4698,7 +4705,9 @@ impl App {
             return;
         }
         egui::TopBottomPanel::bottom("filmstreifen")
-            .exact_height(132.0)
+            // 148 statt 132: Kopfzeile + 84 px Miniatur + Namenszeile brauchen Platz,
+            // sonst verdeckt die Statusleiste die untere Hälfte der Dateinamen.
+            .exact_height(148.0)
             .show(ctx, |ui| {
                 ui.horizontal(|ui| {
                     let picked = self.selected.iter().filter(|s| **s).count();
@@ -5443,6 +5452,8 @@ impl App {
             // Unten links statt mittig: sonst deckt es beim Oeffnen genau das Foto
             // ab, dessen Entwicklung man beurteilen will.
             .default_pos(egui::pos2(24.0, ctx.content_rect().height() - 400.0))
+            // Genau dort liegt die untere Bildleiste: das Fenster gehört darüber.
+            .order(egui::Order::Foreground)
             .resizable(true)
             .show(ctx, |ui| {
                 if self.ai_log.is_empty() {
