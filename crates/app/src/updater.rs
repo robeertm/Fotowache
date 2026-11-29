@@ -307,4 +307,48 @@ mod tests {
         assert!(!z.with_extension("alt").exists());
         let _ = std::fs::remove_dir_all(basis);
     }
+
+    #[test]
+    fn versionsvergleich_randfaelle() {
+        // Vorabkennung (-rc1) zaehlt als eigene Stelle, Muell als 0, mehr als 3 Stellen werden ignoriert.
+        assert!(!neuer("", "2.0.0"));
+        assert!(!neuer("abc", "0.0.0"));
+        assert!(neuer("2.0.1", "2.0"));
+        assert!(!neuer("2.0.0.9", "2.0.0"));
+        assert!(neuer("v10.0.0", "9.99.99"));
+    }
+
+    #[test]
+    fn paketendung_passt_zur_art() {
+        let e = endung(&Art::Installer).unwrap();
+        assert!(e.ends_with("-windows-x64-setup.exe"));
+        let e = endung(&Art::Ordner(PathBuf::from("/x"))).unwrap();
+        assert!(e.starts_with("-linux-") && e.ends_with(".tar.gz"));
+    }
+
+    #[test]
+    fn ersetzen_ohne_ziel_laesst_nichts_halbes_zurueck() {
+        let basis = std::env::temp_dir().join(format!("fotowache-ersetzen-fehl-{}", std::process::id()));
+        let (q, z) = (basis.join("quelle"), basis.join("fehlt"));
+        std::fs::create_dir_all(&q).unwrap();
+        std::fs::write(q.join("neu.txt"), "neu").unwrap();
+        assert!(ersetzen(&q, &z).is_err());
+        assert!(!z.exists());
+        assert!(q.join("neu.txt").is_file(), "Quelle bleibt unangetastet");
+        let _ = std::fs::remove_dir_all(basis);
+    }
+
+    #[test]
+    fn kopieren_uebernimmt_verschachtelte_dateien() {
+        if cfg!(target_os = "macos") {
+            return; // dort ruft kopieren() ditto auf
+        }
+        let basis = std::env::temp_dir().join(format!("fotowache-kopieren-{}", std::process::id()));
+        let (q, z) = (basis.join("q"), basis.join("z"));
+        std::fs::create_dir_all(q.join("a/b")).unwrap();
+        std::fs::write(q.join("a/b/c.bin"), [1u8, 2, 3]).unwrap();
+        kopieren(&q, &z).unwrap();
+        assert_eq!(std::fs::read(z.join("a/b/c.bin")).unwrap(), vec![1u8, 2, 3]);
+        let _ = std::fs::remove_dir_all(basis);
+    }
 }

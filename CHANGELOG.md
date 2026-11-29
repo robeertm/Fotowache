@@ -4,6 +4,9 @@ All notable changes to Fotowache. Versions follow [Semantic Versioning](https://
 
 ## [Unreleased]
 
+### Tests
+- Updater: more unit tests (version comparison edge cases, package suffix per install kind, failed swap leaves nothing half-done, nested copy).
+
 ### Fixes
 - **Top toolbar at the smallest window size:** at the minimum window width
   the toolbar was wider than the window, so "Batch develop…" was cut off and
