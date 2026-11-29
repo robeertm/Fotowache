@@ -12,6 +12,15 @@ All notable changes to Fotowache. Versions follow [Semantic Versioning](https://
   status bar; the strip is now tall enough to show them.
 - **Panorama window:** the star rating bar floated over the first line of the
   window; the window now sits above the floating bars (same for the AI log).
+- **Sliders in the right-hand panel:** every slider row now uses the same
+  label, slider and value columns, so the slider edges line up across all
+  groups (before, each group started its sliders at a different position).
+- **Batch dialog:** "resize to" next to "full resolution" read like a
+  contradiction. The option is now "Limit size" with "longest side" next to
+  the pixel value, and "full resolution" while it is off.
+- **Remove objects:** switching the tool on no longer widens the bottom tool
+  bar and moves its buttons. The brush size, the options and the undo button
+  sit in a second bar above it; the undo button is capitalised like the others.
 
 ## [2.2.2] - 2026-11-11
 

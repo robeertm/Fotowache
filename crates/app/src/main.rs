@@ -3152,31 +3152,13 @@ fn gruppe_zuruecksetzen(gruppe: Gruppe, e: &mut Edit, g: &Edit) {
 }
 
 fn slider(ui: &mut egui::Ui, label: &str, value: &mut f32, min: f32, max: f32, def: f32) -> bool {
-    let mut changed = false;
-    ui.horizontal(|ui| {
-        let resp = ui.add_sized(
-            [96.0, 18.0],
-            egui::Label::new(egui::RichText::new(label).size(12.0))
-                .sense(egui::Sense::click())
-                .halign(egui::Align::LEFT),
-        );
-        if resp.double_clicked() {
-            *value = def;
-            changed = true;
-        }
-        resp.on_hover_text(t("Doppelklick setzt auf den Stand beim Import zurück"));
-        changed |= ui
-            .add(egui::Slider::new(value, min..=max).show_value(false))
-            .changed();
-        let txt = if (*value - def).abs() < 0.01 {
-            // Am Grundwert dessen Zahl zeigen (sonst stuende bei -0,001 „-0").
-            egui::RichText::new(format!("{:.0}", def)).weak()
-        } else {
-            egui::RichText::new(grundpanel::mit_vorzeichen(*value, 0)).strong()
-        };
-        ui.add_sized([30.0, 18.0], egui::Label::new(txt.size(11.0)));
-    });
-    changed
+    // Am Grundwert dessen Zahl zeigen (sonst stuende bei -0,001 „-0").
+    let anzeige = if (*value - def).abs() < 0.01 {
+        format!("{:.0}", def)
+    } else {
+        grundpanel::mit_vorzeichen(*value, 0)
+    };
+    grundpanel::regler_mit_anzeige(ui, label, value, min, max, def, anzeige)
 }
 
 impl eframe::App for App {
@@ -3836,48 +3818,6 @@ impl App {
                         self.crop_mode = false;
                     }
                 }
-                if self.heal_mode {
-                    ui.add(
-                        egui::Slider::new(&mut self.heal_radius, 0.003..=0.06)
-                            .show_value(false)
-                            .text(t("Größe")),
-                    );
-                    if generator::installiert() {
-                        ui.checkbox(&mut self.hinzufuegen_modus, t("Hinzufügen"))
-                            .on_hover_text(t(
-                                "Bereich anmalen und beschreiben, was dort erscheinen soll — \
-                                 z. B. Wolken am klaren Himmel (lokal, ~1,5 min).",
-                            ));
-                    }
-                    if ki_lokal::retusche_modell().is_some() && !self.hinzufuegen_modus {
-                        ui.checkbox(&mut self.heal_ki_modus, t("KI-Füllung"))
-                            .on_hover_text(t(
-                                "An: die lokale KI erfindet die Stelle aus der Umgebung neu \
-                                 (auch große Objekte, ~2 s). Aus: eine passende Nachbarstelle \
-                                 wird kopiert (schnell, für kleine Flecken).",
-                            ));
-                    }
-                    let n = self.edit_ref().heal.len() + self.edit_ref().heal_ki.len();
-                    if ui
-                        .add_enabled(n > 0, egui::Button::new(tf("zurück ({})", &[&n])))
-                        .clicked()
-                    {
-                        self.push_undo();
-                        // Zuerst aus der Liste des gewaehlten Pinsels, sonst aus der anderen.
-                        let ki_zuerst = self.heal_ki_modus;
-                        let e = self.edit();
-                        let (erste, zweite) = if ki_zuerst {
-                            (&mut e.heal_ki, &mut e.heal)
-                        } else {
-                            (&mut e.heal, &mut e.heal_ki)
-                        };
-                        if erste.pop().is_none() {
-                            zweite.pop();
-                        }
-                        self.needs_reupload = true;
-                        self.mark_dirty();
-                    }
-                }
                 ui.separator();
                 if ui.add_enabled(has, egui::Button::new("⟲")).on_hover_text(t("90° nach links")).clicked() {
                     self.drehen(-90);
@@ -3911,6 +3851,57 @@ impl App {
                 }
             });
         });
+
+        // --- Einstellungen der Retusche: eigene Leiste ÜBER den Werkzeugen ---
+        // Bewusst nicht in der Werkzeugleiste: sie wuchs beim Einschalten, blieb
+        // mittig und der Schalter „Objekte entfernen“ sprang ~130 px nach links —
+        // ein zweiter Klick an alter Stelle traf den Größe-Regler.
+        if self.heal_mode {
+            schwebeleiste(ctx, "leiste_retusche", am_bild.center_bottom() + egui::vec2(0.0, -64.0), egui::Align2::CENTER_BOTTOM, d, |ui| {
+                ui.horizontal(|ui| {
+                    ui.add(
+                        egui::Slider::new(&mut self.heal_radius, 0.003..=0.06)
+                            .show_value(false)
+                            .text(t("Größe")),
+                    );
+                    if generator::installiert() {
+                        ui.checkbox(&mut self.hinzufuegen_modus, t("Hinzufügen"))
+                            .on_hover_text(t(
+                                "Bereich anmalen und beschreiben, was dort erscheinen soll — \
+                                 z. B. Wolken am klaren Himmel (lokal, ~1,5 min).",
+                            ));
+                    }
+                    if ki_lokal::retusche_modell().is_some() && !self.hinzufuegen_modus {
+                        ui.checkbox(&mut self.heal_ki_modus, t("KI-Füllung"))
+                            .on_hover_text(t(
+                                "An: die lokale KI erfindet die Stelle aus der Umgebung neu \
+                                 (auch große Objekte, ~2 s). Aus: eine passende Nachbarstelle \
+                                 wird kopiert (schnell, für kleine Flecken).",
+                            ));
+                    }
+                    let n = self.edit_ref().heal.len() + self.edit_ref().heal_ki.len();
+                    if ui
+                        .add_enabled(n > 0, egui::Button::new(tf("Zurück ({})", &[&n])))
+                        .clicked()
+                    {
+                        self.push_undo();
+                        // Zuerst aus der Liste des gewaehlten Pinsels, sonst aus der anderen.
+                        let ki_zuerst = self.heal_ki_modus;
+                        let e = self.edit();
+                        let (erste, zweite) = if ki_zuerst {
+                            (&mut e.heal_ki, &mut e.heal)
+                        } else {
+                            (&mut e.heal, &mut e.heal_ki)
+                        };
+                        if erste.pop().is_none() {
+                            zweite.pop();
+                        }
+                        self.needs_reupload = true;
+                        self.mark_dirty();
+                    }
+                });
+            });
+        }
 
         // --- oben links: Bewertung und Datei --------------------------------
         // Bewusst OBEN und nicht unten: unten sitzt die Werkzeugleiste mittig, und
@@ -4285,7 +4276,7 @@ impl App {
 
     fn side_panel(&mut self, ctx: &egui::Context) {
         egui::SidePanel::right("regler")
-            .default_width(280.0)
+            .default_width(300.0)
             .show(ctx, |ui| {
                 egui::ScrollArea::vertical().show(ui, |ui| {
                     self.histogram_ui(ui);
@@ -5562,11 +5553,12 @@ impl App {
 
                 let mut limit = self.batch.max_dim.is_some();
                 ui.horizontal(|ui| {
-                    if ui.checkbox(&mut limit, t("verkleinern auf")).changed() {
+                    if ui.checkbox(&mut limit, t("Größe begrenzen")).changed() {
                         self.batch.max_dim = if limit { Some(2560) } else { None };
                     }
                     if let Some(m) = &mut self.batch.max_dim {
                         ui.add(egui::DragValue::new(m).range(600..=12000).suffix(" px"));
+                        ui.label(egui::RichText::new(t("längste Seite")).weak());
                     } else {
                         ui.label(egui::RichText::new(t("volle Auflösung")).weak());
                     }

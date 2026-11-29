@@ -89,14 +89,21 @@ pub fn mit_vorzeichen(v: f32, stellen: usize) -> String {
     format!("{:+.*}", stellen, gerundet)
 }
 
+/// Feste Spaltenbreiten aller Regler-Zeilen im rechten Feld. Beschriftung links,
+/// Wert rechts, der Regler fuellt den Rest: so beginnen und enden alle Regler
+/// in allen Gruppen an derselben Stelle (vorher je Gruppe eigene Breiten).
+pub const REGLER_BESCHRIFTUNG: f32 = 124.0;
+pub const REGLER_WERT: f32 = 50.0;
+
 fn zeile_wert(ui: &mut egui::Ui, text: String, betont: bool) {
     let t = egui::RichText::new(text).size(11.0);
     let t = if betont { t.strong() } else { t.weak() };
-    ui.add_sized([58.0, 18.0], egui::Label::new(t));
+    ui.add_sized([REGLER_WERT, 18.0], egui::Label::new(t));
 }
 
-/// Ein Regler mit eigener Anzeige (z. B. Kelvin oder Blenden).
-fn regler_mit_anzeige(
+/// Ein Regler mit eigener Anzeige (z. B. Kelvin oder Blenden). Alle Regler
+/// im rechten Feld laufen ueber diese eine Zeile.
+pub fn regler_mit_anzeige(
     ui: &mut egui::Ui,
     label: &str,
     value: &mut f32,
@@ -108,7 +115,7 @@ fn regler_mit_anzeige(
     let mut changed = false;
     ui.horizontal(|ui| {
         let resp = ui.add_sized(
-            [78.0, 18.0],
+            [REGLER_BESCHRIFTUNG, 18.0],
             egui::Label::new(egui::RichText::new(label).size(12.0))
                 .sense(egui::Sense::click())
                 .halign(egui::Align::LEFT),
@@ -118,12 +125,12 @@ fn regler_mit_anzeige(
             changed = true;
         }
         resp.on_hover_text(t("Doppelklick setzt auf den Stand beim Import zurück"));
-        // Platz lassen fuer die Wertanzeige (58) samt Abstand davor und
+        // Platz lassen fuer die Wertanzeige samt Abstand davor und
         // danach — sonst ist die Zeile ein paar Punkte breiter als das Feld,
         // und das Reglerfeld waechst mit jedem gezeichneten Bild weiter, bis
         // es das Foto verdraengt (am Bildschirmfoto-Pruefstand gesehen).
         let abstand = ui.spacing().item_spacing.x;
-        ui.spacing_mut().slider_width = (ui.available_width() - 58.0 - 2.0 * abstand - 2.0).max(60.0);
+        ui.spacing_mut().slider_width = (ui.available_width() - REGLER_WERT - 2.0 * abstand - 2.0).max(60.0);
         changed |= ui
             .add(egui::Slider::new(value, min..=max).show_value(false))
             .changed();
