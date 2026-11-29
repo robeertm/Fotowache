@@ -52,7 +52,7 @@ jobs:
           [ -f target/libraw-statisch/lib/libraw_r.a ] || scripts/libraw-bauen.sh target/libraw-statisch
           echo "LIBRAW_DIR=$PWD/target/libraw-statisch" >> "$GITHUB_ENV"
       - name: Unit tests
-        run: cargo test --release
+        run: cargo test --locked --release
       - name: Package
         run: scripts/paket-linux.sh
       - name: Smoke test (software renderer)
@@ -94,7 +94,7 @@ jobs:
           [ -f target/libraw-statisch/lib/libraw_r.a ] || scripts/libraw-bauen.sh target/libraw-statisch
           echo "LIBRAW_DIR=$PWD/target/libraw-statisch" >> "$GITHUB_ENV"
       - name: Unit tests
-        run: cargo test --release
+        run: cargo test --locked --release
       - name: Package
         run: scripts/paket-macos.sh
       - name: Smoke test
@@ -140,7 +140,7 @@ jobs:
           }
           "LIBRAW_DIR=$ziel" >> $env:GITHUB_ENV
       - name: Unit tests
-        run: cargo test --release
+        run: cargo test --locked --release
       - name: Inno Setup
         shell: pwsh
         run: |

@@ -25,7 +25,7 @@ if [ -z "${LIBRAW_DIR:-}" ]; then
 fi
 
 echo "== uebersetzen ($version, $arch) =="
-cargo build --release -p fotowache
+cargo build --locked --release -p fotowache
 binaer="${CARGO_TARGET_DIR:-target}/release/fotowache"
 
 rm -rf "dist/$name" "dist/$name.tar.gz" "dist/$name.AppImage" dist/AppDir

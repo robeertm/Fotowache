@@ -19,7 +19,7 @@ if (-not $env:RUSTFLAGS) { $env:RUSTFLAGS = "-C target-feature=+crt-static" }
 $version = (Select-String -Path Cargo.toml -Pattern '^version = "(.*)"' | Select-Object -First 1).Matches[0].Groups[1].Value
 $name = "Fotowache-$version-windows-x64"
 Write-Host "== uebersetzen ($version) =="
-cargo build --release -p fotowache
+cargo build --locked --release -p fotowache
 if ($LASTEXITCODE -ne 0) { throw "cargo build fehlgeschlagen" }
 $ziel = if ($env:CARGO_TARGET_DIR) { $env:CARGO_TARGET_DIR } else { "target" }
 $exe = Join-Path $ziel "release\fotowache.exe"

@@ -33,7 +33,7 @@ if [ -z "${LIBRAW_DIR:-}" ]; then
 fi
 
 echo "== uebersetzen ($version, $arch) =="
-env -u MACOSX_DEPLOYMENT_TARGET cargo build --release -p fotowache
+env -u MACOSX_DEPLOYMENT_TARGET cargo build --locked --release -p fotowache
 binaer="${CARGO_TARGET_DIR:-target}/release/fotowache"
 
 app="dist/Fotowache.app"
