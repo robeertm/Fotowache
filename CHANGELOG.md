@@ -4,6 +4,16 @@ All notable changes to Fotowache. Versions follow [Semantic Versioning](https://
 
 ## [Unreleased]
 
+### Security
+- **Dependencies refreshed (`cargo update`, lock file only):** clears the two
+  high advisories on the XML parser used when building the Wayland bindings
+  (RUSTSEC-2026-0194/0195, build-time only), plus advisories on the URL
+  parser, the browser launcher and the bundled root certificates, and the
+  yanked / unsound crates. The security audit of the lock file now reports no
+  findings (five transitive "unmaintained" notices remain, no fix upstream).
+  Major upgrades (egui/eframe 0.37, wgpu 30, rfd 0.18, pollster 1.0) need code
+  changes and are left for a separate piece of work.
+
 ### Tests
 - Updater: more unit tests (version comparison edge cases, package suffix per install kind, failed swap leaves nothing half-done, nested copy).
 
